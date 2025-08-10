@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPS权限测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #007AFF;
+        }
+        .btn {
+            background: #007AFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .warning {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        .result {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .instructions {
+            background: #e7f3ff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            border-left: 4px solid #007AFF;
+        }
+        .step {
+            margin: 10px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🗺️ GPS权限诊断工具</h1>
+    
+    <div class="test-section">
+        <h2>📱 设备信息</h2>
+        <div class="result" id="device-info">检测中...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔍 权限状态检查</h2>
+        <button class="btn" onclick="checkPermissionStatus()">检查权限状态</button>
+        <div class="result" id="permission-status">点击按钮检查</div>
+    </div>
+
+    <div class="test-section">
+        <h2>📍 GPS功能测试</h2>
+        <button class="btn" onclick="testGPS()">测试GPS获取</button>
+        <button class="btn" onclick="testGPSWatch()">测试GPS监听</button>
+        <div class="result" id="gps-result">点击按钮测试</div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔧 手动开启指导</h2>
+        <button class="btn" onclick="showInstructions()">查看开启方法</button>
+        <div class="instructions" id="instructions" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🚀 快速解决方案</h2>
+        <div class="step">
+            <strong>方法1：</strong> 在浏览器地址栏左侧找到位置图标，点击并选择"允许"
+        </div>
+        <div class="step">
+            <strong>方法2：</strong> 使用 HTTPS 访问（某些浏览器要求）
+        </div>
+        <div class="step">
+            <strong>方法3：</strong> 清除浏览器缓存和权限设置后重试
+        </div>
+        <div class="step">
+            <strong>方法4：</strong> 尝试不同的浏览器（Chrome、Safari、Firefox）
+        </div>
+    </div>
+
+    <script>
+        // 显示设备信息
+        function showDeviceInfo() {
+            const info = document.getElementById('device-info');
+            const userAgent = navigator.userAgent;
+            let deviceType = 'Unknown';
+            let browser = 'Unknown';
+            
+            if (userAgent.includes('iPhone')) deviceType = 'iPhone';
+            else if (userAgent.includes('iPad')) deviceType = 'iPad';
+            else if (userAgent.includes('Android')) deviceType = 'Android';
+            else if (userAgent.includes('Windows')) deviceType = 'Windows';
+            else if (userAgent.includes('Mac')) deviceType = 'Mac';
+            
+            if (userAgent.includes('Chrome')) browser = 'Chrome';
+            else if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) browser = 'Safari';
+            else if (userAgent.includes('Firefox')) browser = 'Firefox';
+            else if (userAgent.includes('Edge')) browser = 'Edge';
+            
+            const isHTTPS = location.protocol === 'https:';
+            const hasGeolocation = 'geolocation' in navigator;
+            const hasPermissions = 'permissions' in navigator;
+            
+            info.innerHTML = `
+                <strong>设备类型:</strong> ${deviceType}<br>
+                <strong>浏览器:</strong> ${browser}<br>
+                <strong>协议:</strong> ${isHTTPS ? '<span class="success">HTTPS ✓</span>' : '<span class="error">HTTP (可能需要HTTPS)</span>'}<br>
+                <strong>地理位置API:</strong> ${hasGeolocation ? '<span class="success">支持 ✓</span>' : '<span class="error">不支持 ✗</span>'}<br>
+                <strong>权限API:</strong> ${hasPermissions ? '<span class="success">支持 ✓</span>' : '<span class="warning">不支持</span>'}
+            `;
+        }
+
+        // 检查权限状态
+        async function checkPermissionStatus() {
+            const statusDiv = document.getElementById('permission-status');
+            statusDiv.innerHTML = '检查中...';
+            
+            if ('permissions' in navigator) {
+                try {
+                    const result = await navigator.permissions.query({name: 'geolocation'});
+                    let statusText = '';
+                    let statusClass = '';
+                    
+                    switch(result.state) {
+                        case 'granted':
+                            statusText = '已授权 - 可以使用GPS';
+                            statusClass = 'success';
+                            break;
+                        case 'denied':
+                            statusText = '权限被拒绝 - 需要手动开启';
+                            statusClass = 'error';
+                            break;
+                        case 'prompt':
+                            statusText = '未设置 - 可以请求权限';
+                            statusClass = 'warning';
+                            break;
+                    }
+                    
+                    statusDiv.innerHTML = `<span class="${statusClass}">权限状态: ${statusText}</span>`;
+                } catch (error) {
+                    statusDiv.innerHTML = `<span class="error">权限检查失败: ${error.message}</span>`;
+                }
+            } else {
+                statusDiv.innerHTML = '<span class="warning">浏览器不支持权限API，尝试直接测试GPS</span>';
+            }
+        }
+
+        // 测试GPS获取
+        function testGPS() {
+            const resultDiv = document.getElementById('gps-result');
+            resultDiv.innerHTML = '正在获取GPS位置...';
+            
+            if ('geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        resultDiv.innerHTML = `
+                            <span class="success">GPS获取成功！</span><br>
+                            <strong>纬度:</strong> ${position.coords.latitude.toFixed(6)}<br>
+                            <strong>经度:</strong> ${position.coords.longitude.toFixed(6)}<br>
+                            <strong>精度:</strong> ${position.coords.accuracy.toFixed(1)}米<br>
+                            <strong>时间:</strong> ${new Date(position.timestamp).toLocaleString()}
+                        `;
+                    },
+                    function(error) {
+                        let errorMsg = '';
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                errorMsg = '权限被用户拒绝';
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                errorMsg = '位置信息不可用';
+                                break;
+                            case error.TIMEOUT:
+                                errorMsg = '请求超时';
+                                break;
+                            default:
+                                errorMsg = '未知错误';
+                                break;
+                        }
+                        resultDiv.innerHTML = `<span class="error">GPS获取失败: ${errorMsg}</span>`;
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                resultDiv.innerHTML = '<span class="error">浏览器不支持地理位置功能</span>';
+            }
+        }
+
+        // 测试GPS监听
+        function testGPSWatch() {
+            const resultDiv = document.getElementById('gps-result');
+            resultDiv.innerHTML = '正在监听GPS位置变化...';
+            
+            if ('geolocation' in navigator) {
+                const watchId = navigator.geolocation.watchPosition(
+                    function(position) {
+                        navigator.geolocation.clearWatch(watchId);
+                        resultDiv.innerHTML = `
+                            <span class="success">GPS监听成功！</span><br>
+                            <strong>纬度:</strong> ${position.coords.latitude.toFixed(6)}<br>
+                            <strong>经度:</strong> ${position.coords.longitude.toFixed(6)}<br>
+                            <strong>精度:</strong> ${position.coords.accuracy.toFixed(1)}米<br>
+                            <strong>时间:</strong> ${new Date(position.timestamp).toLocaleString()}
+                        `;
+                    },
+                    function(error) {
+                        navigator.geolocation.clearWatch(watchId);
+                        let errorMsg = '';
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                errorMsg = '权限被用户拒绝';
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                errorMsg = '位置信息不可用';
+                                break;
+                            case error.TIMEOUT:
+                                errorMsg = '请求超时';
+                                break;
+                            default:
+                                errorMsg = '未知错误';
+                                break;
+                        }
+                        resultDiv.innerHTML = `<span class="error">GPS监听失败: ${errorMsg}</span>`;
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
+                    }
+                );
+            }
+        }
+
+        // 显示开启指导
+        function showInstructions() {
+            const instructionsDiv = document.getElementById('instructions');
+            const userAgent = navigator.userAgent;
+            let instructions = '';
+
+            if (userAgent.includes('iPhone') || userAgent.includes('iPad')) {
+                instructions = `
+                    <h3>📱 iOS Safari 开启方法：</h3>
+                    <div class="step">1. 点击地址栏左侧的 "aA" 图标</div>
+                    <div class="step">2. 选择 "网站设置"</div>
+                    <div class="step">3. 找到 "位置" 选项</div>
+                    <div class="step">4. 选择 "允许"</div>
+                    <div class="step">5. 刷新页面</div>
+                    <br>
+                    <h4>系统设置方法：</h4>
+                    <div class="step">设置 > 隐私与安全性 > 定位服务 > Safari网站 > 允许</div>
+                `;
+            } else if (userAgent.includes('Android')) {
+                if (userAgent.includes('Chrome')) {
+                    instructions = `
+                        <h3>📱 Android Chrome 开启方法：</h3>
+                        <div class="step">1. 点击地址栏左侧的锁形图标或信息图标</div>
+                        <div class="step">2. 找到 "位置" 权限</div>
+                        <div class="step">3. 选择 "允许"</div>
+                        <div class="step">4. 刷新页面</div>
+                        <br>
+                        <h4>Chrome设置方法：</h4>
+                        <div class="step">Chrome菜单 > 设置 > 网站设置 > 位置信息 > 允许</div>
+                    `;
+                } else {
+                    instructions = `
+                        <h3>📱 Android 浏览器开启方法：</h3>
+                        <div class="step">1. 点击地址栏的权限图标</div>
+                        <div class="step">2. 允许位置权限</div>
+                        <div class="step">3. 刷新页面</div>
+                        <div class="step">4. 确保设备的位置服务已开启</div>
+                    `;
+                }
+            } else {
+                instructions = `
+                    <h3>💻 桌面浏览器开启方法：</h3>
+                    <div class="step">1. 点击地址栏左侧的位置图标或锁形图标</div>
+                    <div class="step">2. 找到位置权限设置</div>
+                    <div class="step">3. 选择 "允许"</div>
+                    <div class="step">4. 刷新页面</div>
+                    <br>
+                    <h4>注意：桌面设备GPS精度可能较低</h4>
+                `;
+            }
+
+            instructionsDiv.innerHTML = instructions;
+            instructionsDiv.style.display = 'block';
+        }
+
+        // 页面加载时显示设备信息
+        window.onload = function() {
+            showDeviceInfo();
+        };
+    </script>
+</body>
+</html>
+
+

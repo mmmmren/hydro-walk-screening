@@ -1,0 +1,26 @@
+{
+  "name": "WalkMini6",
+  "displayName": "Walk-Mini 6′",
+  "version": "1.0.0",
+  "description": "脑积水早期筛查应用",
+  "author": {
+    "name": "Walk-Mini Team",
+    "email": "support@walkmini.com"
+  },
+  "keywords": [
+    "healthcare",
+    "hydrocephalus",
+    "gait-analysis",
+    "cognitive-assessment",
+    "mobile-health"
+  ],
+  "license": "MIT",
+  "homepage": "https://walkmini.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/walkmini/walk-mini-6.git"
+  },
+  "bugs": {
+    "url": "https://github.com/walkmini/walk-mini-6/issues"
+  }
+}

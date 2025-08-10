@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  walk-mini-6:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.walk-mini-6.rule=Host(`your-domain.com`)"
+      - "traefik.http.routers.walk-mini-6.entrypoints=websecure"
+      - "traefik.http.routers.walk-mini-6.tls.certresolver=myresolver"
+
